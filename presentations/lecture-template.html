@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light"> 
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Physics and Mathematics — Lecture template</title>
+<style>
+  :root{
+    --navy:#1D3557;
+    --blue:#457B9D;
+    --sky:#A8DADC;
+    --red:#E63946;
+    --mint:#F1FAEE;
+    --paper:#FFFFFF;
+    --ink:#24364B;
+    --muted:#60758A;
+    --line:#DCE6EE;
+    --soft:#F7FAFC;
+    --yellow:#FFF4C7;
+    --green:#EAF7EE;
+    --pink:#FCE9EC;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#dfe7ee;font-family:Arial,Helvetica,sans-serif;color:var(--navy)}
+  body{display:flex;align-items:center;justify-content:center}
+  .deck{width:100vw;height:100vh;display:flex;align-items:center;justify-content:center}
+  .slide{
+    display:none; width:min(96vw,1280px); aspect-ratio:16/9; max-height:94vh;
+    background:var(--paper); border-radius:12px; box-shadow:0 14px 40px rgba(29,53,87,.18);
+    position:relative; overflow:hidden; padding:54px 64px 46px;
+  }
+  .slide.active{display:flex;flex-direction:column}
+  .slide::before{
+    content:""; position:absolute; inset:0; pointer-events:none; opacity:.55;
+    background-image:radial-gradient(circle at 1px 1px, rgba(69,123,157,.09) 1px, transparent 0);
+    background-size:24px 24px;
+  }
+  .slide>*{position:relative;z-index:1}
+  h1,h2,h3,p{margin-top:0}
+  h1{font-size:66px;line-height:1.07;margin-bottom:20px;letter-spacing:-1.8px}
+  h2{font-size:38px;line-height:1.15;color:var(--blue);margin:0 0 28px}
+  h3{font-size:24px;line-height:1.25;margin-bottom:10px}
+  p,li{font-size:20px;line-height:1.45}
+  .subtitle{font-size:26px;color:var(--muted);line-height:1.4}
+  .eyebrow{font-size:15px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:var(--red);margin-bottom:16px}
+  .footer{position:absolute;left:64px;right:64px;bottom:18px;display:flex;align-items:center;justify-content:space-between;color:#7890A6;font-size:13px}
+  .footer .brand{font-weight:700;color:var(--blue)}
+  .progress{height:4px;background:#edf3f7;position:absolute;left:0;right:0;bottom:0}
+  .progress span{display:block;height:100%;background:var(--blue);width:0}
+  .title-slide{justify-content:center;text-align:center}
+  .title-slide h1{font-size:72px;color:var(--navy);max-width:1040px;margin-left:auto;margin-right:auto}
+  .title-slide .subtitle{max-width:900px;margin:0 auto 30px}
+  .presenter{font-size:18px;color:var(--blue);font-weight:700}
+  .accent-line{width:100px;height:5px;border-radius:5px;background:var(--red);margin:24px auto}
+  .content{flex:1;display:flex;align-items:center;width:100%}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:34px;width:100%;align-items:stretch}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;width:100%}
+  .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;width:100%}
+  .card{background:rgba(247,250,252,.96);border:1px solid var(--line);border-radius:14px;padding:24px;box-shadow:0 4px 14px rgba(29,53,87,.05)}
+  .card h3{color:var(--blue)}
+  .card p,.card li{font-size:17px}
+  .card .kicker{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--red);margin-bottom:8px}
+  .big-idea{font-size:42px;line-height:1.2;font-weight:700;color:var(--navy);max-width:1020px}
+  .big-idea .highlight{color:var(--red)}
+  .tension{display:flex;align-items:center;gap:18px;margin-top:24px}
+  .pill{padding:14px 18px;border-radius:999px;background:#EEF5F8;border:1px solid #D6E5EC;font-size:18px;font-weight:700;color:var(--navy)}
+  .vs{font-size:20px;font-weight:700;color:var(--red)}
+  .quote{background:var(--soft);border-left:6px solid var(--sky);padding:18px 20px;border-radius:8px;font-size:19px;font-style:italic;line-height:1.45;color:var(--navy)}
+  .quote small{display:block;margin-top:10px;font-style:normal;color:var(--blue);font-weight:700}
+  .person{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+  .avatar{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:22px;background:var(--sky);color:var(--navy);flex:0 0 auto}
+  .person strong{font-size:22px}
+  .person span{display:block;color:var(--muted);font-size:15px;margin-top:3px}
+  .theme-card{border-top:6px solid var(--blue)}
+  .theme-card:nth-child(2){border-top-color:#65A17B}
+  .theme-card:nth-child(3){border-top-color:#D9A441}
+  .theme-card:nth-child(4){border-top-color:#B56E87}
+  .theme-card:nth-child(5){border-top-color:#6D79B8}
+  .number{width:42px;height:42px;border-radius:50%;background:var(--blue);color:white;display:grid;place-items:center;font-size:20px;font-weight:800;margin-bottom:12px}
+  .root-flow{display:grid;grid-template-columns:1.05fr 44px 1.15fr;gap:12px;align-items:center;margin-bottom:14px}
+  .root-flow .symptom,.root-flow .root{border-radius:12px;padding:14px 16px;font-size:16px;line-height:1.35}
+  .root-flow .symptom{background:#F4F8FB;border:1px solid #D8E6EE}
+  .root-flow .root{background:#FFF7E2;border:1px solid #EBD7A2;font-weight:700}
+  .arrow{font-size:26px;color:var(--blue);text-align:center}
+  .conflict{background:white;border:1px solid var(--line);border-radius:14px;padding:18px}
+  .conflict .two{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin:12px 0}
+  .conflict .side{padding:12px;border-radius:10px;background:#F6FAFC;text-align:center;font-weight:700;font-size:16px}
+  .conflict .result{font-size:14px;color:var(--muted);text-align:center;border-top:1px solid var(--line);padding-top:10px}
+  .hmw{background:white;border:1px solid var(--line);border-radius:14px;padding:18px 20px;display:flex;gap:14px;align-items:flex-start}
+  .hmw .icon{width:42px;height:42px;border-radius:10px;background:var(--sky);display:grid;place-items:center;font-size:22px;flex:0 0 auto}
+  .hmw p{font-size:17px;margin:0;line-height:1.4}
+  .hmw strong{color:var(--navy)}
+  .timeline{display:flex;align-items:stretch;gap:0;width:100%;position:relative}
+  .step{flex:1;text-align:center;position:relative;padding:0 10px}
+  .step:not(:last-child)::after{content:"";position:absolute;top:28px;right:-2px;width:20px;height:3px;background:#BFD4DF}
+  .step .circle{width:58px;height:58px;border-radius:50%;background:var(--blue);color:white;margin:0 auto 14px;display:grid;place-items:center;font-size:24px;font-weight:800}
+  .step h3{font-size:18px;color:var(--navy)}
+  .step p{font-size:14px;color:var(--muted);line-height:1.35}
+  .prototype{display:flex;gap:14px;align-items:flex-start;margin-bottom:14px}
+  .prototype .tag{font-size:14px;font-weight:700;color:var(--blue);background:#EDF6FA;padding:6px 10px;border-radius:999px;white-space:nowrap}
+  .prototype p{font-size:17px;margin:0}
+  .metric{padding:20px;border-radius:14px;background:#F8FBFC;border:1px solid var(--line);text-align:center}
+  .metric .big{font-size:34px;font-weight:800;color:var(--blue);margin-bottom:8px}
+  .metric p{font-size:15px;color:var(--muted);margin:0}
+  .ask{font-size:28px;line-height:1.35;font-weight:700;color:var(--navy)}
+  .ask-list{list-style:none;padding:0;margin:18px 0 0}
+  .ask-list li{position:relative;padding-left:34px;margin:14px 0;font-size:18px}
+  .ask-list li::before{content:"?";position:absolute;left:0;top:0;width:23px;height:23px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-size:14px;font-weight:800}
+  .notes-panel{display:none;position:absolute;z-index:20;right:18px;bottom:34px;width:430px;max-height:55%;overflow:auto;background:rgba(29,53,87,.97);color:white;border-radius:12px;padding:18px 20px;box-shadow:0 8px 26px rgba(0,0,0,.25)}
+  .notes-panel.show{display:block}
+  .notes-panel h4{margin:0 0 8px;font-size:14px;text-transform:uppercase;letter-spacing:1px;color:#A8DADC}
+  .notes-panel p{font-size:14px;line-height:1.45;margin:0 0 10px;color:white}
+  .controls{position:fixed;bottom:18px;right:24px;display:flex;gap:8px;z-index:50}
+  .controls button{border:0;border-radius:9px;background:rgba(29,53,87,.9);color:white;width:40px;height:40px;font-size:20px;cursor:pointer}
+  .counter{position:fixed;bottom:20px;left:24px;background:rgba(255,255,255,.9);border:1px solid #d7e2ea;color:var(--navy);padding:7px 11px;border-radius:9px;font-size:13px;z-index:50}
+  .source-note{font-size:12px;color:#8195A8;margin-top:8px}
+
+
+  /* ===== Responsive presentation behaviour ===== */
+  /* Desktop / tablet / landscape: keep the designed 16:9 canvas and scale it to fit. */
+  .deck{
+    width:1280px;
+    height:720px;
+    flex:0 0 auto;
+    transform-origin:center center;
+    will-change:transform;
+  }
+  .slide{
+    width:1280px;
+    height:720px;
+    max-height:none;
+    aspect-ratio:auto;
+    flex:0 0 auto;
+  }
+
+  /* Small portrait screens: switch to a readable, one-slide-at-a-time mobile layout. */
+  @media (max-width:700px) and (orientation:portrait){
+    html,body{
+      width:100%;
+      min-height:100%;
+      height:auto;
+      overflow:hidden;
+      background:#eef3f7;
+    }
+    body{
+      display:block;
+    }
+    .deck{
+      width:100%;
+      height:100dvh;
+      transform:none !important;
+      display:block;
+    }
+    .slide{
+      width:100%;
+      height:100dvh;
+      min-height:100dvh;
+      max-height:none;
+      border-radius:0;
+      box-shadow:none;
+      padding:28px 22px 84px;
+      overflow-y:auto;
+      overscroll-behavior:contain;
+      -webkit-overflow-scrolling:touch;
+    }
+    .slide.active{display:flex}
+    .slide::before{background-size:20px 20px}
+    h1{font-size:clamp(38px,10.5vw,52px);line-height:1.08;letter-spacing:-1px}
+    .title-slide h1{font-size:clamp(42px,11vw,56px)}
+    h2{font-size:clamp(28px,7.6vw,38px);margin-bottom:20px}
+    h3{font-size:22px}
+    p,li{font-size:17px;line-height:1.48}
+    .subtitle{font-size:20px}
+    .eyebrow{font-size:12px;letter-spacing:1.2px;margin-bottom:12px}
+    .presenter{font-size:15px}
+    .content{display:block;flex:0 0 auto;width:100%}
+    .grid2,.grid3,.grid4,
+    .grid3[style],.grid4[style]{grid-template-columns:1fr !important;gap:14px !important}
+    .card{padding:18px}
+    .card p,.card li{font-size:16px}
+    .big-idea{font-size:30px}
+    .tension{flex-wrap:wrap;gap:10px}
+    .pill{font-size:15px;padding:10px 14px}
+    .quote{font-size:17px;padding:14px 16px}
+    .person strong{font-size:20px}
+    .avatar{width:48px;height:48px;font-size:19px}
+    .root-flow{grid-template-columns:1fr;gap:8px;margin-bottom:16px}
+    .root-flow .symptom,.root-flow .root{font-size:15px;padding:12px 14px}
+    .root-flow .arrow{transform:rotate(90deg);font-size:22px;line-height:1}
+    .conflict{padding:15px}
+    .conflict .two{grid-template-columns:1fr;gap:8px}
+    .conflict .vs{transform:rotate(90deg);text-align:center}
+    .hmw{padding:15px;gap:12px}
+    .hmw p{font-size:16px}
+    .timeline{flex-direction:column;gap:14px}
+    .step{display:grid;grid-template-columns:48px 1fr;column-gap:14px;text-align:left;padding:0;align-items:start}
+    .step:not(:last-child)::after{display:none}
+    .step .circle{width:48px;height:48px;margin:0;grid-row:1 / span 2;font-size:20px}
+    .step h3{font-size:18px;margin:1px 0 5px}
+    .step p{font-size:15px;margin:0}
+    .prototype{flex-direction:column;gap:8px}
+    .prototype p{font-size:16px}
+    .metric{padding:16px}
+    .metric .big{font-size:28px}
+    .metric p{font-size:15px}
+    .ask{font-size:24px}
+    .ask-list li{font-size:16px;padding-left:32px}
+    .footer{display:none}
+    .progress{position:fixed;z-index:45}
+    .notes-panel{
+      position:fixed;
+      left:12px;
+      right:12px;
+      bottom:66px;
+      width:auto;
+      max-height:48dvh;
+      border-radius:12px;
+    }
+    .controls{right:12px;bottom:12px;gap:6px}
+    .controls button{width:38px;height:38px;border-radius:10px}
+    .counter{left:12px;bottom:14px}
+    .source-note{font-size:11px}
+  }
+
+  @media (max-width:420px) and (orientation:portrait){
+    .slide{padding-left:18px;padding-right:18px}
+    .hmw .icon{width:38px;height:38px;font-size:19px}
+    .card{padding:16px}
+  }
+
+  /* Safe-area support for phones with notches / gesture bars. */
+  @supports (padding: max(0px)){
+    @media (max-width:700px) and (orientation:portrait){
+      .slide{
+        padding-top:max(28px, env(safe-area-inset-top));
+        padding-left:max(18px, env(safe-area-inset-left));
+        padding-right:max(18px, env(safe-area-inset-right));
+        padding-bottom:max(84px, calc(env(safe-area-inset-bottom) + 72px));
+      }
+      .controls{bottom:max(12px, env(safe-area-inset-bottom));right:max(12px, env(safe-area-inset-right))}
+      .counter{bottom:max(14px, calc(env(safe-area-inset-bottom) + 2px));left:max(12px, env(safe-area-inset-left))}
+    }
+  }
+
+  @media screen and (min-width:701px){
+    .slide{border-radius:0;box-shadow:none;}
+  }
+  @media print{
+    html,body{overflow:visible;background:#fff}
+    .deck{display:block;width:auto;height:auto;transform:none !important}
+    .slide{display:flex !important;width:13.333in;height:7.5in;max-height:none;aspect-ratio:auto;border-radius:0;box-shadow:none;page-break-after:always}
+    .controls,.counter,.notes-panel{display:none !important}
+  }
+
+  /* Set data-theme="dark" on html to use the neutral dark teaching theme. */
+  html[data-theme="dark"]{--paper:#121212;--navy:#ffffff;--blue:#4dd0e1;--ink:#fff;--muted:#b0b0b0;--red:#ffd740;--line:#333;--soft:#202020}
+  html[data-theme="dark"],html[data-theme="dark"] body{background:#121212}
+  html[data-theme="dark"] .slide::before{display:none}
+  html[data-theme="dark"] .card{background:#202020}
+  .lecture-list li{font-size:32px;margin:18px 0}
+  .derivation{font-size:28px;display:grid;gap:10px}
+  @page{size:1280px 720px;margin:0}
+  @media print{.slide{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style>
+<script src="/vendor/presentation-math.js"></script>
+<script defer src="/vendor/mathjax/tex-svg.js"></script>
+</head>
+<body>
+<div class="deck">
+
+<!-- Replace or duplicate the following sections for your own lectures. -->
+<section class="slide active" data-title="Lecture title">
+  <div class="eyebrow">Anant Kumar Classes · Physics / Mathematics</div>
+  <h1>Lecture title</h1><p class="subtitle">Topic · Class · Date</p>
+</section>
+<section class="slide" data-title="Sequential bullets">
+  <h2>Properties of electric charge</h2>
+  <ul class="lecture-list" data-reveal="auto">
+    <li>Electric charge is quantized.</li><li>Electric charge is conserved.</li><li>Electric charge is additive.</li>
+  </ul>
+</section>
+<section class="slide" data-title="Progressive derivation">
+  <h2>Deriving the equation of motion</h2>
+  <div class="derivation">
+    <div data-step="1">\[a=\frac{dv}{dt}\]</div>
+    <div data-step="2">\[dv=a\,dt\]</div>
+    <div data-step="3">\[\int_u^v dv=\int_0^t a\,dt\]</div>
+    <div data-step="4">\[\boxed{v=u+at}\]</div>
+  </div>
+</section>
+<section class="slide" data-title="Overlay examples">
+  <h2>Simultaneous, temporary and highlighted content</h2>
+  <p data-step="1">These two elements appear together.</p>
+  <p data-step="1" data-highlight="3">This one is highlighted at step 3.</p>
+  <p data-only="2">A temporary hint (step 2 only).</p>
+  <p data-from="3" data-until="4">Visible during steps 3–4.</p>
+  <p data-step="5">Final conclusion.</p>
+</section>
+<section class="slide" data-title="Pause example">
+  <h2>Pause between groups</h2><p>Always visible.</p>
+  <span data-pause></span><p>First group.</p><p>Also in the first group.</p>
+  <span data-pause></span><p>Second group.</p>
+</section>
+<section class="slide" data-title="Whiteboard"><div class="content"></div></section>
+</div>
+<div class="counter" id="counter">1 / 6</div>
+<div class="controls"><button id="prev" aria-label="Previous slide">‹</button><button id="next" aria-label="Next slide">›</button></div>
+<script>
+function createPresentationOverlays(){
+ if(window.PresentationOverlays)return window.PresentationOverlays;
+ const selector='[data-step],[data-only],[data-from],[data-until],[data-highlight],[data-pause]';
+ const state=new WeakMap();
+ const style=document.createElement('style');style.id='presentation-overlay-style';style.textContent=`.overlay-hidden{visibility:hidden!important;opacity:0!important;pointer-events:none!important}.overlay-highlight{color:var(--overlay-accent,#e89b22)!important;outline:2px solid var(--overlay-accent,#e89b22);outline-offset:3px}.overlay-pause{display:none!important}@media print{html:not(.overlay-print-steps) .overlay-hidden{visibility:visible!important;opacity:1!important}html:not(.overlay-print-steps) .overlay-highlight{outline:none!important;color:inherit!important}.overlay-print-source{display:none!important}.overlay-print-copy{display:flex!important}}`;if(!document.getElementById(style.id))document.head.append(style);
+ const number=(v,d=0)=>/^\d+$/.test(String(v??''))?Math.min(1000,Number(v)):d;
+ function prepare(slide){let cursor=0;for(const el of slide.querySelectorAll('*')){if(el.hasAttribute('data-pause')){cursor++;el.classList.add('overlay-pause');for(let sib=el.nextElementSibling;sib&&!sib.hasAttribute('data-pause');sib=sib.nextElementSibling)if(!sib.matches(selector))sib.dataset.step=cursor;}
+ if(el.parentElement?.matches('[data-reveal="auto"]')&&!el.matches(selector))el.dataset.step=++cursor;
+ for(const k of ['step','only','from','until','highlight'])if(el.hasAttribute('data-'+k))cursor=Math.max(cursor,number(el.dataset[k]));}
+ return [...slide.querySelectorAll(selector)].filter(e=>!e.hasAttribute('data-pause'));}
+ function steps(slide){const a=new Set([0]);for(const el of prepare(slide)){const d=el.dataset;for(const k of ['step','from','only','highlight'])if(d[k]!==undefined)a.add(number(d[k]));for(const k of ['only','until','highlight'])if(d[k]!==undefined)a.add(number(d[k])+1);}return [...a].sort((a,b)=>a-b);}
+ function set(slide,n){const list=prepare(slide),all=steps(slide),v=Math.max(0,Math.min(all.at(-1),Number(n)||0));state.set(slide,v);for(const el of list){const d=el.dataset;const visible=(d.step===undefined||v>=number(d.step))&&(d.from===undefined||v>=number(d.from))&&(d.until===undefined||v<=number(d.until))&&(d.only===undefined||v===number(d.only));el.classList.toggle('overlay-hidden',!visible);el.classList.toggle('overlay-highlight',visible&&d.highlight!==undefined&&v===number(d.highlight));}return v;}
+ function get(slide){return state.get(slide)??0;}
+ function advance(slide,dir){const v=get(slide),a=steps(slide),next=dir>0?a.find(x=>x>v):a.slice().reverse().find(x=>x<v);if(next===undefined)return false;set(slide,next);return true;}
+ function revealAll(slide){for(const el of prepare(slide))el.classList.remove('overlay-hidden','overlay-highlight');state.set(slide,steps(slide).at(-1));}
+ return window.PresentationOverlays={prepare,steps,set,get,advance,revealAll};
+}
+
+  const overlays=createPresentationOverlays();
+  const slides=[...document.querySelectorAll('.slide')];
+  const deck=document.querySelector('.deck');
+  let current=0;
+  slides.forEach(s=>overlays.set(s,0));
+
+  function isPortraitMobile(){
+    return window.matchMedia('(max-width:700px) and (orientation:portrait)').matches;
+  }
+
+  function fitDeck(){
+    if(isPortraitMobile()){
+      deck.style.transform='none';
+      return;
+    }
+    const baseW=1280, baseH=720;
+    // A blank teaching board should use the maximum available viewport.
+    const margin=0;
+    const availableW=Math.max(1, window.innerWidth-margin*2);
+    const availableH=Math.max(1, window.innerHeight-margin*2);
+    const scale=Math.min(availableW/baseW, availableH/baseH);
+    deck.style.transform=`scale(${scale})`;
+  }
+
+  function show(i){
+    current=(i+slides.length)%slides.length;
+    slides.forEach((s,idx)=>{
+      s.classList.toggle('active',idx===current);
+      const bar=s.querySelector('.progress span');
+      if(bar)bar.style.width=((current+1)/slides.length*100)+'%';
+      const np=s.querySelector('.notes-panel');
+      if(np)np.classList.remove('show');
+      if(idx===current) s.scrollTop=0;
+    });
+    document.getElementById('counter').textContent=`${current+1} / ${slides.length}`;
+    overlays.set(slides[current],0);overlayCount();
+    document.title=`${current+1}/${slides.length} — ${slides[current].dataset.title || "Whiteboard"} | Anant Kumar Classes`;
+  }
+
+  function overlayCount(){const a=overlays.steps(slides[current]);document.getElementById('counter').textContent=`${current+1} / ${slides.length}`+(a.length>1?` · step ${overlays.get(slides[current])}/${a.at(-1)}`:'');}
+  function next(){if(!overlays.advance(slides[current],1)){show(current+1);overlays.set(slides[current],0);}overlayCount();}
+  function prev(){if(!overlays.advance(slides[current],-1)){show(current-1);overlays.set(slides[current],overlays.steps(slides[current]).at(-1));}overlayCount();}
+  function toggleNotes(){
+    const n=slides[current].querySelector('.notes-panel');
+    if(n)n.classList.toggle('show');
+  }
+
+  document.getElementById('next').onclick=next;
+  document.getElementById('prev').onclick=prev;
+  const notesButton=document.getElementById('notes');
+  if(notesButton) notesButton.onclick=toggleNotes;
+
+  document.addEventListener('keydown',e=>{
+    if(e.ctrlKey||e.metaKey||e.altKey||e.target.closest('input,textarea,select,button,[contenteditable]'))return;
+    if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();next()}
+    else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();prev()}
+    else if(e.key.toLowerCase()==='n')toggleNotes();
+    else if(e.key==='Home')show(0);
+    else if(e.key==='End')show(slides.length-1);
+  });
+
+  /* Horizontal swipe navigation; vertical gestures remain available for scrolling on phones. */
+  let touchX=0, touchY=0, touchTime=0;
+  document.addEventListener('touchstart',e=>{
+    if(e.touches.length!==1)return;
+    touchX=e.touches[0].clientX;
+    touchY=e.touches[0].clientY;
+    touchTime=Date.now();
+  },{passive:true});
+  document.addEventListener('touchend',e=>{
+    if(!e.changedTouches.length)return;
+    const dx=e.changedTouches[0].clientX-touchX;
+    const dy=e.changedTouches[0].clientY-touchY;
+    const dt=Date.now()-touchTime;
+    if(dt<700 && Math.abs(dx)>60 && Math.abs(dx)>Math.abs(dy)*1.25){
+      dx<0 ? next() : prev();
+    }
+  },{passive:true});
+
+  window.addEventListener('resize',fitDeck,{passive:true});
+  document.addEventListener('fullscreenchange',()=>requestAnimationFrame(fitDeck));
+  window.addEventListener('orientationchange',()=>setTimeout(fitDeck,80),{passive:true});
+
+  show(0);
+  fitDeck();
+</script>
+<script src="/vendor/presentation-annotator.js" data-presentation-annotator></script>
+</body>
+</html>
